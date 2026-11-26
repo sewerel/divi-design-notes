@@ -2,18 +2,27 @@
 /*
 Plugin Name:        Divi Design Notes
 Plugin URI:         https://divi-design-notes.powdithemes.com
-Version:            2.1.1
+Version: 2.1.2
 Description:        Divi Design Notes gives you the ability to pin, point and comment any part of your Divi design directly on your Divi website.
 Author:             Powdistudio LTD
-Author URI:         https://powdisudio.com
+Author URI:         https://powdistudio.com
 License:            GPL v2 or later
 License URI:        https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain:        divi-design-notes
+Requires at least:  6.0
+Requires PHP:       7.4
+Tested up to:       7.2
 */
 
 defined('ABSPATH') || exit;
 
 if (!defined('DIVI_DESIGN_NOTES_VERSION')) {
-    define('DIVI_DESIGN_NOTES_VERSION', '2.1.1');
+    define('DIVI_DESIGN_NOTES_VERSION', '2.1.2');
+}
+
+// PowdiThemes updater (product 73712); api/ is left out of the Marketplace zip.
+if (file_exists(__DIR__ . '/api/api.php')) {
+    require_once __DIR__ . '/api/api.php';
 }
 
 include(plugin_dir_path(__FILE__) . 'inc/class-divi-design-notes.php');

@@ -10,66 +10,60 @@ let version = 'x.x.x';
   version = result.groups.version;
   console.log('Version: ', version);
 }());
-
-// create a file to stream archive data to.
-const output = fs.createWriteStream(`D:/plugins/${dirName}-v.${version}.zip`);
-const archive = archiver('zip');
-
-
-
-// listen for all archive data to be written
-//'close' event is fired only when a file descriptor is involved
-output.on('close', function () {
-  console.log(archive.pointer() + ' total bytes');
-  console.log(`File created: D:/plugins/${dirName}-v.${version}.zip`);
-});
-
-
-// good practice to catch warnings (ie stat failures and other non-blocking errors)
-archive.on('warning', function (err) {
-  if (err.code === 'ENOENT') {
-    // log warning
-  } else {
-    // throw error
-    throw err;
+fs.copyFile('changelog.txt', `D:/plugins/changelog-${dirName}-v${version}.txt`, (err) => {
+  if (err) {
+    console.error('Changelog error occurred:', err);
+    return;
   }
+  console.log(`changelog-${dirName}-v${version}.txt was copied successfully.`);
 });
-archive.glob(
-  //pattern match everything 
-  '**',
-  {
-    //where to look for
-    cwd: __dirname,
-    ignore: [
-      //ignore node_modules dir
-      'node_modules/**',
-      //Project specific
-      'assets/js/node_modules/**',
-      'assets/js/src/**',
-      'assets/js/*.mjml',
-      'assets/js/*.json',
-      'assets/js/*.map',
-      'assets/js/ready.js',
-      //ignore filename.ext 
-      '**ready.js',
-      //ignore json extension all over
-      '**.json']
 
-  },
-  {
-    //add parent directory name
-    prefix: dirName
+const baseIgnore = [
+  // dependencies (root and assets/js/)
+  '**/node_modules/**',
+  // Node dev scripts
+  'ready.js',
+  'bump.js',
+  'pull-updater.js',
+  // front-end bundle sources and tooling: assets/js/main.js ships
+  'assets/js/.parcel-cache/**',
+  'assets/js/src/**',
+  'assets/js/*.mjml',
+  'assets/js/*.map',
+  'assets/js/ready.js',
+  // json anywhere (package files)
+  '**/*.json',
+  // developer docs (CLAUDE.md …)
+  '**/*.md'
+];
+
+function createZip({ suffix, ignore }) {
+  const zipPath = `D:/plugins/${dirName}-v.${version}${suffix}.zip`;
+  const output = fs.createWriteStream(zipPath);
+  const archive = archiver('zip');
+
+  output.on('close', function () {
+    console.log(archive.pointer() + ' total bytes');
+    console.log(`File created: ${zipPath}`);
   });
 
-// good practice to catch this error explicitly
-archive.on('error', function (err) {
-  throw err;
-});
+  archive.on('warning', function (err) {
+    if (err.code !== 'ENOENT') {
+      throw err;
+    }
+  });
 
-// pipe archive data to the file
-archive.pipe(output);
+  archive.on('error', function (err) {
+    throw err;
+  });
 
+  archive.glob('**', { cwd: __dirname, ignore }, { prefix: dirName });
+  archive.pipe(output);
+  archive.finalize();
+}
 
-// finalize the archive (ie we are done appending files but streams have to finish yet)
-// 'close', 'end' or 'finish' may be fired right after calling this method so register to them beforehand
-archive.finalize();
+// as-is zip: no updater (Elegant Themes Marketplace)
+createZip({ suffix: '', ignore: [...baseIgnore, 'api/**'] });
+
+// zip with the updater included
+createZip({ suffix: 'u', ignore: baseIgnore });

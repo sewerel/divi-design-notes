@@ -460,7 +460,7 @@ class Divi_Design_Notes {
                 'id'     => 'design_notes',
                 'parent' => null,
                 'href'   => '#',
-                'title'  => __('Design Notes', 'text-domain')
+                'title'  => __('Design Notes', 'divi-design-notes')
             )
         );
     }

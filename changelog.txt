@@ -1,5 +1,12 @@
+## [2.1.2] – 2026-11-26
 
+### 🛠 Improvements
+- Tested up to WordPress 7.2: Requires at least, Requires PHP, Tested up to and Text Domain headers
+- PowdiThemes updater (update notices and details from powdithemes.com)
+- Admin bar label uses the plugin's text domain
 
+### 🐛 Bug Fixes
+- Author URI typo
 
 ## [2.1.1] – 2025-10-08
 ### 🐛 Bug Fixes
